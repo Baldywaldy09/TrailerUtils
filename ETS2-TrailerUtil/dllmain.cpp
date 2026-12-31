@@ -195,7 +195,7 @@ void render_fatal(std::string message) {
             ImGui::TextWrapped("game_actor: %p", game_actor);
 
             if (game_actor) {
-                uint8_t* trailer_actor = *(uint8_t**)(game_actor + 0xc0);
+                uint8_t* trailer_actor = *(uint8_t**)(game_actor + 0xc8);
                 ImGui::TextWrapped("trailer_actor: %p", trailer_actor);
 
 
@@ -688,7 +688,8 @@ void render_trailers()
                         ImGui::Text("Suspention Height: ");
                         ImGui::PushItemWidth(-1);
 
-                        ImGui::SliderFloat(("##Suspention" + std::to_string(trailerIndex)).c_str(), &trailer_actor->suspention_height, 0.25f, 5.f);
+                        if (ImGui::SliderFloat(("##Suspention" + std::to_string(trailerIndex)).c_str(), &trailer_actor->suspension_height, 0.25f, 5.f))
+                            trailer_actor->suspension_dirty = 1;
                         ImGui::PopItemWidth();
 
 
@@ -761,7 +762,7 @@ void render_about()
     ImGui::Spacing();
 
     ImGui::TextWrapped("Version: 1.0.5");
-    ImGui::TextWrapped("Supported Game Version: 1.60");
+    ImGui::TextWrapped("Supported Game Version: 1.62");
     ImGui::TextWrapped("Author: Baldy09");
 
     ImGui::Spacing(); ImGui::Spacing();
@@ -947,7 +948,7 @@ void dllmain::main_tick()
 
             if (game_actor)
             {
-                prism::game_trailer_actor_u* trailer_actor = *(prism::game_trailer_actor_u**)(game_actor + 0xC0);
+                prism::game_trailer_actor_u* trailer_actor = *(prism::game_trailer_actor_u**)(game_actor + 0xc8);
                 if (trailer_actor)
                 {
                     int trailerIndex = 0;
@@ -1160,7 +1161,7 @@ SCSAPI_RESULT scs_telemetry_init(const scs_u32_t version, const scs_telemetry_in
     prism::g_set_vehicle_steering = (prism::g_set_vehicle_steering_t)set_vehicle_steering_address;
 
 
-    uintptr_t advance_steering_address = bmem::patternScan("40 55 53 56 48 8D AC 24 ?? ?? ?? ?? 48 81 EC ?? ?? ?? ?? 48 8B 91");
+    uintptr_t advance_steering_address = bmem::patternScan("48 8B C4 55 53 56 48 8D A8 ?? ?? ?? ?? 48 81 EC ?? ?? ?? ?? 80 B9 A9 0F 00 00 00 48 8B F1");
     if (!bmem::isAddressValid(advance_steering_address))
     {
         scs_log(2, "Failed to find the 'prism::g_advance_steering' function!");
